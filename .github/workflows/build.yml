@@ -16,10 +16,11 @@ jobs:
       - name: Unzip & Build JAR
         run: |
           for f in *.zip; do unzip -o "$f"; done
-          cd FantasyRealmsGen
+          POM_DIR=$(dirname "$(find . -name pom.xml | head -n 1)")
+          cd "$POM_DIR"
           mvn clean package
       - name: Upload JAR
         uses: actions/upload-artifact@v4
         with:
           name: FantasyRealmsGen-1.20.1-JAR
-          path: FantasyRealmsGen/target/FantasyRealmsGen-*.jar
+          path: "**/target/FantasyRealmsGen-*.jar"
