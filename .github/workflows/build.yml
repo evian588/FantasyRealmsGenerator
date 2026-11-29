@@ -15,7 +15,7 @@ jobs:
           distribution: 'temurin'
       - name: Unzip & Build JAR
         run: |
-          unzip -o FantasyRealmsGen-1.2.0-Paper-1.20.1.zip
+          for f in *.zip; do unzip -o "$f"; done
           cd FantasyRealmsGen
           mvn clean package
       - name: Upload JAR
