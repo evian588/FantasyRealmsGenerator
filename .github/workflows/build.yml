@@ -9,7 +9,7 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout
+      - name: Checkout repository
         uses: actions/checkout@v4
 
       - name: Set up JDK 17
@@ -20,15 +20,24 @@ jobs:
 
       - name: Unzip & Build JAR
         run: |
-          for f in *.zip; do
-            [ -f "$f" ] && unzip -o "$f"
-          done
-          POM_DIR=$(dirname "$(find . -name pom.xml | head -n 1)")
-          cd "$POM_DIR"
+          ZIP_FILE=$(ls -t FantasyRealmsGen-*.zip 2>/dev/null | head -n 1)
+          if [ -n "$ZIP_FILE" ]; then
+            echo "Extracting $ZIP_FILE..."
+            rm -rf build_src
+            mkdir -p build_src
+            unzip -qo "$ZIP_FILE" -d build_src
+            cd build_src/FantasyRealmsGen
+          elif [ -d "FantasyRealmsGen" ]; then
+            cd FantasyRealmsGen
+          fi
           mvn clean package
 
       - name: Upload LuxeVianWorldGen JAR
         uses: actions/upload-artifact@v4
         with:
-          name: LuxeVianWorldGen_ALPHA1.0.0
-          path: "**/target/*.jar"
+          name: LuxeVianWorldGen-Paper-1.20.1
+          path: |
+            build_src/FantasyRealmsGen/target/LuxeVianWorldGen_*.jar
+            FantasyRealmsGen/target/LuxeVianWorldGen_*.jar
+            target/LuxeVianWorldGen_*.jar
+          if-no-files-found: error
