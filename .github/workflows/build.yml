@@ -1,4 +1,4 @@
-name: Build LuxevianWorldGen
+name: Build LuxeVianWorldGen
 
 on:
   push:
@@ -27,8 +27,8 @@ jobs:
           cd "$POM_DIR"
           mvn clean package
 
-      - name: Upload LuxevianWorldGen JAR
+      - name: Upload LuxeVianWorldGen JAR
         uses: actions/upload-artifact@v4
         with:
-          name: LuxevianWorldGen_BE1.0
+          name: LuxeVianWorldGen_ALPHA1.0.0
           path: "**/target/*.jar"
