@@ -1,4 +1,4 @@
-name: Build LuxeVianWorldGen
+name: Build LuxeVianWorlGGen
 
 on:
   push:
