@@ -20,24 +20,27 @@ jobs:
 
       - name: Unzip & Build JAR
         run: |
-          ZIP_FILE=$(ls -t FantasyRealmsGen-*.zip 2>/dev/null | head -n 1)
+          ZIP_FILE=$(find . -maxdepth 3 -name "*.zip" -printf "%T@ %p\n" 2>/dev/null | sort -nr | head -n 1 | cut -d' ' -f2-)
           if [ -n "$ZIP_FILE" ]; then
             echo "Extracting $ZIP_FILE..."
             rm -rf build_src
             mkdir -p build_src
             unzip -qo "$ZIP_FILE" -d build_src
-            cd build_src/FantasyRealmsGen
-          elif [ -d "FantasyRealmsGen" ]; then
-            cd FantasyRealmsGen
           fi
+          POM_FILE=$(find build_src . -maxdepth 4 -name "pom.xml" 2>/dev/null | head -n 1)
+          if [ -z "$POM_FILE" ]; then
+            echo "ERROR: Tidak ditemukan file .zip atau pom.xml di repository!"
+            ls -la
+            exit 1
+          fi
+          POM_DIR=$(dirname "$POM_FILE")
+          echo "Building Maven project in: $POM_DIR"
+          cd "$POM_DIR"
           mvn clean package
 
       - name: Upload LuxeVianWorldGen JAR
         uses: actions/upload-artifact@v4
         with:
           name: LuxeVianWorldGen-Paper-1.20.1
-          path: |
-            build_src/FantasyRealmsGen/target/LuxeVianWorldGen_*.jar
-            FantasyRealmsGen/target/LuxeVianWorldGen_*.jar
-            target/LuxeVianWorldGen_*.jar
+          path: "**/target/LuxeVianWorldGen_*.jar"
           if-no-files-found: error
