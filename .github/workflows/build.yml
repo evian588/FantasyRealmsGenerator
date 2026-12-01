@@ -5,6 +5,9 @@ on:
     branches: [ main, master ]
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -23,32 +26,36 @@ jobs:
           rm -rf build_src out_jars
           mkdir -p build_src out_jars
 
-          # Ekstrak semua file .zip (LWG-*.zip dan/atau LWGSURVIVAL-*.zip)
-          for z in $(find . -maxdepth 3 -name "*.zip" 2>/dev/null); do
-            echo "Extracting $z..."
+          while IFS= read -r z; do
+            echo "Extracting: $z"
             unzip -qo "$z" -d build_src
-          done
+          done < <(find . -maxdepth 3 -name "*.zip" -not -path "./build_src/*" 2>/dev/null)
 
-          # Cari semua pom.xml dan compile satu per satu
+          echo "=== Daftar pom.xml ditemukan ==="
+          find build_src -maxdepth 4 -name "pom.xml" 2>/dev/null
+
           BUILT=0
-          for pom in $(find build_src . -maxdepth 4 -name "pom.xml" 2>/dev/null | sort -u); do
+          while IFS= read -r pom; do
             dir=$(dirname "$pom")
             echo "Building Maven project in: $dir"
             (cd "$dir" && mvn clean package)
             cp -f "$dir"/target/LWG_*.jar out_jars/ 2>/dev/null || true
             cp -f "$dir"/target/LWGSURVIVAL_*.jar out_jars/ 2>/dev/null || true
             BUILT=$((BUILT + 1))
-          done
+          done < <(find build_src -maxdepth 4 -name "pom.xml" 2>/dev/null | sort -u)
 
           if [ "$BUILT" -eq 0 ]; then
-            echo "ERROR: Tidak ditemukan file .zip atau pom.xml di repository!"
+            echo "ERROR: Tidak ditemukan file .zip berisi pom.xml di repo!"
+            ls -la
             exit 1
           fi
+          echo "=== Hasil JAR ==="
           ls -lh out_jars/
 
-      - name: Upload Built JARs
-        uses: actions/upload-artifact@v4
+      - name: Publish Direct .JAR to GitHub Releases
+        uses: softprops/action-gh-release@v2
         with:
-          name: LWG-Plugins-Paper-1.20.1
-          path: out_jars/*.jar
-          if-no-files-found: error
+          tag_name: latest
+          name: LWG & LWGSURVIVAL Latest Build
+          make_latest: true
+          files: out_jars/*.jar
