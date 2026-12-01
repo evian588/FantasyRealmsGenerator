@@ -33,7 +33,7 @@ jobs:
             mkdir -p "$DEST"
             echo "Extracting $z -> $DEST"
             unzip -qo "$z" -d "$DEST"
-          done < <(find . -maxdepth 3 \( -name "LWG-*.zip" -o -name "LWGSURVIVAL-*.zip" \) -not -path "./build_src/*" 2>/dev/null | sort)
+          done < <(find . -maxdepth 3 -name "*.zip" -not -path "./build_src/*" 2>/dev/null | sort)
 
           BUILT=0
           while IFS= read -r pom; do
@@ -46,7 +46,7 @@ jobs:
           done < <(find build_src -maxdepth 4 -name "pom.xml" 2>/dev/null | sort -u)
 
           if [ "$BUILT" -eq 0 ]; then
-            echo "ERROR: Tidak ditemukan LWG-*.zip atau LWGSURVIVAL-*.zip di repo!"
+            echo "ERROR: Tidak ditemukan file .zip berisi pom.xml di repo!"
             ls -la
             exit 1
           fi
