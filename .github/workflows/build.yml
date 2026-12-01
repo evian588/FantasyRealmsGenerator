@@ -21,18 +21,19 @@ jobs:
           java-version: '17'
           distribution: 'temurin'
 
-      - name: Unzip & Build All Plugins
+      - name: Unzip & Build LWG + LWGSURVIVAL
         run: |
           rm -rf build_src out_jars
           mkdir -p build_src out_jars
 
+          IDX=0
           while IFS= read -r z; do
-            echo "Extracting: $z"
-            unzip -qo "$z" -d build_src
-          done < <(find . -maxdepth 3 -name "*.zip" -not -path "./build_src/*" 2>/dev/null)
-
-          echo "=== Daftar pom.xml ditemukan ==="
-          find build_src -maxdepth 4 -name "pom.xml" 2>/dev/null
+            IDX=$((IDX + 1))
+            DEST="build_src/pkg_$IDX"
+            mkdir -p "$DEST"
+            echo "Extracting $z -> $DEST"
+            unzip -qo "$z" -d "$DEST"
+          done < <(find . -maxdepth 3 \( -name "LWG-*.zip" -o -name "LWGSURVIVAL-*.zip" \) -not -path "./build_src/*" 2>/dev/null | sort)
 
           BUILT=0
           while IFS= read -r pom; do
@@ -45,7 +46,7 @@ jobs:
           done < <(find build_src -maxdepth 4 -name "pom.xml" 2>/dev/null | sort -u)
 
           if [ "$BUILT" -eq 0 ]; then
-            echo "ERROR: Tidak ditemukan file .zip berisi pom.xml di repo!"
+            echo "ERROR: Tidak ditemukan LWG-*.zip atau LWGSURVIVAL-*.zip di repo!"
             ls -la
             exit 1
           fi
